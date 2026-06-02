@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mock JoSAA Choice Filling Simulator 2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Epilogue:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f3ee;
+  --surface: #ffffff;
+  --surface2: #f0ede6;
+  --surface3: #e8e3d8;
+  --border: #d6cfc0;
+  --border2: #c4bba8;
+  --ink: #1a1814;
+  --ink2: #4a4640;
+  --ink3: #8a8278;
+  --accent: #c84b2f;
+  --accent2: #e05a3a;
+  --green: #2d7a4f;
+  --amber: #b8860b;
+  --blue: #1e4d8c;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Epilogue', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* TOPBAR */
+.topbar {
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.topbar-badge {
+  background: var(--accent);
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.topbar-right { color: #aaa; font-size: 11px; }
+
+/* HEADER */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo-emblem {
+  width: 42px; height: 42px;
+  background: var(--ink);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -.02em;
+}
+.logo-text h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.logo-text p { font-size: 11px; color: var(--ink3); font-family: 'JetBrains Mono', monospace; }
+
+.header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* STEP INDICATOR */
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  padding: 0;
+}
+.step {
+  padding: 8px 16px;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--ink3);
+  cursor: pointer;
+  border-right: 1px solid var(--border);
+  transition: all .2s;
+  display: flex; align-items: center; gap: 6px;
+}
+.step:last-child { border-right: none; }
+.step.active { background: var(--ink); color: #fff; }
+.step.done { background: var(--green); color: #fff; }
+.step-num {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600;
+}
+
+/* LAYOUT */
+.app {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 0;
+  min-height: calc(100vh - 100px);
+}
+@media(max-width: 900px) { .app { grid-template-columns: 1fr; } }
+
+/* LEFT PANEL */
+.left-panel {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 100px);
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+.panel-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: 10px;
+}
+
+/* PROFILE SECTION */
+.profile-section {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.profile-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.profile-row:last-child { margin-bottom: 0; }
+.profile-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--ink3);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  width: 70px;
+  flex-shrink: 0;
+}
+.profile-input {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 10px;
+  outline: none;
+  transition: border-color .2s;
+  width: 100%;
+}
+.profile-input:focus { border-color: var(--accent); }
+select.profile-input { cursor: pointer; appearance: none; -webkit-appearance: none; }
+
+/* FILTERS */
+.filter-section {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.fpill {
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--ink2);
+  font-size: 11px;
+  font-family: 'Epilogue', sans-serif;
+  cursor: pointer;
+  transition: all .15s;
+}
+.fpill:hover { background: var(--surface2); }
+.fpill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.search-box {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-family: 'Epilogue', sans-serif;
+  font-size: 13px;
+  padding: 8px 12px;
+  outline: none;
+  margin-top: 8px;
+  transition: border-color .2s;
+}
+.search-box:focus { border-color: var(--accent); }
+.search-box::placeholder { color: var(--ink3); }
+
+/* INSTITUTE LIST */
+.institute-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+.institute-list::-webkit-scrollbar { width: 4px; }
+.institute-list::-webkit-scrollbar-track { background: transparent; }
+.institute-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.inst-item {
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: background .1s;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.inst-item:hover { background: var(--surface2); }
+.inst-item.in-list { opacity: .4; pointer-events: none; }
+
+.inst-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+  white-space: nowrap;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.tag-iit { background: rgba(196,68,47,0.12); color: var(--accent); }
+.tag-nit { background: rgba(30,77,140,0.12); color: var(--blue); }
+.tag-iiit { background: rgba(45,122,79,0.12); color: var(--green); }
+
+.inst-info { flex: 1; min-width: 0; }
+.inst-name { font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.inst-branch { font-size: 11px; color: var(--ink3); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inst-rank { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink3); margin-top: 2px; }
+
+.add-btn {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--surface3);
+  border: 1px solid var(--border2);
+  color: var(--ink2);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+  flex-shrink: 0;
+}
+.add-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* RIGHT PANEL */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 100px);
+}
+
+.right-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.right-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.right-subtitle { font-size: 12px; color: var(--ink3); margin-top: 1px; }
+
+.action-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  border: none;
+  letter-spacing: .02em;
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-outline { background: transparent; border: 1.5px solid var(--border2); color: var(--ink2); }
+.btn-outline:hover { border-color: var(--ink); color: var(--ink); background: var(--surface2); }
+.btn-primary { background: var(--ink); color: #fff; }
+.btn-primary:hover { background: #333; }
+.btn-danger { background: transparent; border: 1.5px solid #e0b0a0; color: var(--accent); }
+.btn-danger:hover { background: rgba(200,75,47,0.08); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-green:hover { background: #246040; }
+.btn-pdf { background: var(--accent); color: #fff; }
+.btn-pdf:hover { background: var(--accent2); }
+
+/* CHOICE LIST */
+.choice-area {
+  flex: 1;
+  padding: 20px 24px;
+  overflow-y: auto;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  color: var(--ink3);
+  text-align: center;
+  gap: 12px;
+}
+.empty-icon { font-size: 48px; opacity: .4; }
+.empty-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--ink2); }
+.empty-sub { font-size: 13px; max-width: 320px; }
+
+/* DRAG LIST */
+.drag-list { list-style: none; }
+
+.choice-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  cursor: grab;
+  transition: box-shadow .15s, border-color .15s, transform .1s;
+  position: relative;
+  user-select: none;
+}
+.choice-item:hover { border-color: var(--border2); box-shadow: var(--shadow); }
+.choice-item.dragging { opacity: .5; box-shadow: var(--shadow-lg); cursor: grabbing; transform: scale(1.01); }
+.choice-item.drag-over { border-color: var(--accent); background: rgba(200,75,47,0.04); }
+
+.choice-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink3);
+  width: 24px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.choice-num.top { color: var(--green); font-weight: 700; }
+.choice-num.mid { color: var(--amber); }
+
+.drag-handle {
+  color: var(--ink3);
+  cursor: grab;
+  font-size: 16px;
+  flex-shrink: 0;
+  line-height: 1;
+  padding: 2px 0;
+}
+
+.choice-info { flex: 1; min-width: 0; }
+.choice-iit {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+  display: flex; align-items: center; gap: 6px;
+}
+.choice-branch { font-size: 12px; color: var(--ink2); margin-top: 2px; }
+.choice-meta { display: flex; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
+.meta-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--surface2);
+  color: var(--ink3);
+  border: 1px solid var(--border);
+}
+.meta-pill.safe { background: rgba(45,122,79,0.1); color: var(--green); border-color: rgba(45,122,79,0.2); }
+.meta-pill.border { background: rgba(184,134,11,0.1); color: var(--amber); border-color: rgba(184,134,11,0.2); }
+.meta-pill.stretch { background: rgba(200,75,47,0.08); color: var(--accent); border-color: rgba(200,75,47,0.2); }
+
+.choice-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.icon-btn {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink3);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.icon-btn:hover { background: var(--surface2); color: var(--ink); }
+.icon-btn.del:hover { background: rgba(200,75,47,0.1); color: var(--accent); border-color: rgba(200,75,47,0.3); }
+.icon-btn.up:hover { background: rgba(45,122,79,0.1); color: var(--green); }
+.icon-btn.down:hover { background: rgba(30,77,140,0.1); color: var(--blue); }
+
+/* SUMMARY BAR */
+.summary-bar {
+  padding: 12px 24px;
+  border-top: 1px solid var(--border);
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.sum-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px;
+}
+.sum-dot { width: 8px; height: 8px; border-radius: 50%; }
+.sum-dot.green { background: var(--green); }
+.sum-dot.amber { background: var(--amber); }
+.sum-dot.red { background: var(--accent); }
+.sum-label { color: var(--ink3); }
+.sum-val { font-family: 'JetBrains Mono', monospace; font-weight: 500; color: var(--ink); }
+
+/* ALLOTMENT RESULT */
+.result-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.result-overlay.show { display: flex; }
+.result-modal {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  max-width: 540px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: modalIn .3s ease;
+}
+@keyframes modalIn { from { transform: scale(.95) translateY(10px); opacity:0; } to { transform:none; opacity:1; } }
+
+.modal-header {
+  background: var(--ink);
+  padding: 24px 28px;
+  color: #fff;
+}
+.modal-header h2 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+.modal-header p { font-size: 12px; color: #aaa; margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+
+.modal-body { padding: 24px 28px; }
+.allot-card {
+  border: 2px solid var(--green);
+  border-radius: var(--radius);
+  padding: 20px;
+  background: rgba(45,122,79,0.05);
+  margin-bottom: 16px;
+}
+.allot-label { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--green); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.allot-iit { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; color: var(--ink); }
+.allot-branch { font-size: 15px; color: var(--ink2); margin-top: 4px; }
+.allot-rank { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink3); margin-top: 8px; }
+.allot-choice { font-size: 12px; color: var(--ink3); margin-top: 4px; }
+
+.no-allot {
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 20px;
+  background: rgba(200,75,47,0.05);
+  text-align: center;
+}
+.no-allot h3 { font-family: 'Syne', sans-serif; font-size: 18px; color: var(--accent); margin-bottom: 8px; }
+.no-allot p { font-size: 13px; color: var(--ink2); }
+
+.modal-footer { padding: 16px 28px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+
+/* PDF STYLES */
+@media print {
+  .topbar, header, .left-panel, .right-header, .summary-bar, .choice-actions, .drag-handle,
+  .result-overlay, .action-btns, .steps { display: none !important; }
+  .app { display: block !important; }
+  .right-panel { min-height: auto !important; }
+  .choice-area { padding: 0 !important; overflow: visible !important; }
+  body { background: white !important; font-size: 12px !important; }
+  .choice-item { break-inside: avoid; margin-bottom: 6px !important; padding: 8px 12px !important; border: 1px solid #ccc !important; box-shadow: none !important; }
+  .print-header { display: block !important; }
+}
+.print-header { display: none; }
+
+/* NOTICE */
+.notice {
+  background: rgba(30,77,140,0.08);
+  border: 1px solid rgba(30,77,140,0.2);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--blue);
+  margin: 12px 24px 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+/* SECTION HEADS in choice list */
+.section-head {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--ink3);
+  padding: 8px 4px 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.section-head::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* Rank indicator on item */
+.rank-match {
+  position: absolute;
+  right: 80px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* TOOLTIP */
+[title] { cursor: help; }
+
+/* scrollbar */
+.choice-area::-webkit-scrollbar { width: 4px; }
+.choice-area::-webkit-scrollbar-track { background: transparent; }
+.choice-area::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-badge">Mock Simulator</span>
+    <span>JoSAA Choice Filling Practice Tool — Not affiliated with official JoSAA</span>
+  </div>
+  <div class="topbar-right">2025 Data · IITs + NITs</div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-emblem">J</div>
+    <div class="logo-text">
+      <h1>JoSAA Simulator</h1>
+      <p>Choice Filling Practice · 2025</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="steps">
+      <div class="step active" id="step1"><span class="step-num">1</span>Profile</div>
+      <div class="step" id="step2"><span class="step-num">2</span>Add Choices</div>
+      <div class="step" id="step3"><span class="step-num">3</span>Arrange</div>
+      <div class="step" id="step4"><span class="step-num">4</span>Export</div>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+  <!-- LEFT: Institute Browser -->
+  <div class="left-panel">
+    <div class="panel-header">
+      <!-- Profile -->
+      <div class="profile-section" style="padding:0 0 12px 0; margin:0; border:none;">
+        <div class="profile-row">
+          <span class="profile-label">Rank</span>
+          <input type="number" class="profile-input" id="userRank" placeholder="e.g. 6900" min="1" max="100000" oninput="onRankChange()">
+        </div>
+        <div class="profile-row">
+          <span class="profile-label">Category</span>
+          <select class="profile-input" id="userCat" onchange="onRankChange()">
+            <option value="OPEN">General (OPEN)</option>
+            <option value="EWS">EWS</option>
+            <option value="OBC">OBC-NCL</option>
+            <option value="SC">SC</option>
+            <option value="ST">ST</option>
+          </select>
+        </div>
+        <div class="profile-row">
+          <span class="profile-label">Gender</span>
+          <select class="profile-input" id="userGender" onchange="onRankChange()">
+            <option value="GN">Gender-Neutral</option>
+            <option value="FO">Female-Only</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-section">
+      <div class="panel-title" style="margin-bottom:0">Browse Institutes</div>
+      <div class="filter-row">
+        <button class="fpill active" onclick="setInstFilter('all',this)">All</button>
+        <button class="fpill" onclick="setInstFilter('IIT',this)">IITs</button>
+        <button class="fpill" onclick="setInstFilter('NIT',this)">NITs</button>
+        <button class="fpill" onclick="setInstFilter('safe',this)">✓ Safe</button>
+        <button class="fpill" onclick="setInstFilter('border',this)">⚡ Borderline</button>
+      </div>
+      <div class="filter-row">
+        <button class="fpill active" id="fpCSE" onclick="setBranchFilter('all',this)">All</button>
+        <button class="fpill" onclick="setBranchFilter('CSE',this)">CSE</button>
+        <button class="fpill" onclick="setBranchFilter('EE',this)">EE</button>
+        <button class="fpill" onclick="setBranchFilter('ECE',this)">ECE</button>
+        <button class="fpill" onclick="setBranchFilter('ME',this)">Mech</button>
+        <button class="fpill" onclick="setBranchFilter('CE',this)">Civil</button>
+        <button class="fpill" onclick="setBranchFilter('CH',this)">Chem</button>
+      </div>
+      <input class="search-box" id="instSearch" placeholder="🔍 Search institute or branch…" oninput="renderInstList()">
+    </div>
+
+    <div class="institute-list" id="instList"></div>
+  </div>
+
+  <!-- RIGHT: Choice List -->
+  <div class="right-panel">
+    <div class="right-header">
+      <div>
+        <div class="right-title">My Choice List</div>
+        <div class="right-subtitle" id="choiceSubtitle">Add institutes from the left panel to begin</div>
+      </div>
+      <div class="action-btns">
+        <button class="btn btn-outline" onclick="autoFill()">⚡ Auto Fill by Prestige</button>
+        <button class="btn btn-outline btn-danger" onclick="clearAll()">✕ Clear All</button>
+        <button class="btn btn-primary" onclick="runAllotment()">🎲 Simulate Allotment</button>
+        <button class="btn btn-pdf" onclick="exportPDF()">⬇ Export PDF</button>
+      </div>
+    </div>
+
+    <div class="notice">
+      <span>ℹ</span>
+      <span><strong>How to use:</strong> Enter your rank, browse institutes on the left, click + to add. Drag rows to reorder (higher = more preferred). Export as PDF to use as reference during real JoSAA.</span>
+    </div>
+
+    <div class="choice-area" id="choiceArea">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">Your choice list is empty</div>
+        <div class="empty-sub">Click the + button next to any institute on the left to add it here. You can add up to 25,000 choices in real JoSAA.</div>
+      </div>
+      <ul class="drag-list" id="choiceList"></ul>
+    </div>
+
+    <div class="summary-bar" id="summaryBar" style="display:none">
+      <div class="sum-item"><div class="sum-dot green"></div><span class="sum-label">Safe:</span><span class="sum-val" id="sumSafe">0</span></div>
+      <div class="sum-item"><div class="sum-dot amber"></div><span class="sum-label">Borderline:</span><span class="sum-val" id="sumBorder">0</span></div>
+      <div class="sum-item"><div class="sum-dot red"></div><span class="sum-label">Stretch:</span><span class="sum-val" id="sumStretch">0</span></div>
+      <div class="sum-item" style="margin-left:auto"><span class="sum-label">Total Choices:</span><span class="sum-val" id="sumTotal">0</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ALLOTMENT MODAL -->
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-modal">
+    <div class="modal-header">
+      <h2>Mock Seat Allotment Result</h2>
+      <p id="resultRankLine">Based on your rank and choice list</p>
+    </div>
+    <div class="modal-body" id="resultBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Close</button>
+      <button class="btn btn-pdf" onclick="exportPDF()">Export PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT HEADER (shown only in PDF) -->
+<div class="print-header" id="printHeader" style="display:none;padding:20px 0 10px;">
+  <h2 style="font-family:serif;font-size:22px;">JoSAA 2025 — My Choice List</h2>
+  <p style="font-size:12px;color:#666;" id="printMeta"></p>
+  <hr style="margin:10px 0;">
+</div>
+
+<script>
+// ─── FULL DATABASE: [id, type, institute, branch, branchGroup, tier, close2024_open, close2024_close, close2025_open, close2025_close]
+const ALLDATA = [
+  // IITs
+  ["IB-CSE","IIT","IIT Bombay","Computer Science & Engineering","CSE","old",1,68,1,66],
+  ["IB-EE","IIT","IIT Bombay","Electrical Engineering","EE","old",15,496,15,433],
+  ["IB-ME","IIT","IIT Bombay","Mechanical Engineering","ME","old",666,1685,666,1834],
+  ["IB-CH","IIT","IIT Bombay","Chemical Engineering","CH","old",650,2507,650,2464],
+  ["IB-CE","IIT","IIT Bombay","Civil Engineering","CE","old",2244,3986,2244,4250],
+  ["IB-AE","IIT","IIT Bombay","Aerospace Engineering","AE","old",585,2388,585,2361],
+  ["IB-EP","IIT","IIT Bombay","Engineering Physics","EP","old",92,1532,92,1539],
+  ["IB-MT","IIT","IIT Bombay","Metallurgical Engg & Materials Science","MT","old",2690,4175,2690,4345],
+  ["IB-EE2","IIT","IIT Bombay","Electrical Engineering (5yr Dual)","EE","old",496,934,496,934],
+  ["IB-ENV","IIT","IIT Bombay","Environmental Science & Engineering","OT","old",3424,4716,3424,4777],
+  ["ID-CSE","IIT","IIT Delhi","Computer Science & Engineering","CSE","old",27,116,24,126],
+  ["ID-MC","IIT","IIT Delhi","Mathematics & Computing","MC","old",218,323,218,323],
+  ["ID-EE","IIT","IIT Delhi","Electrical Engineering","EE","old",382,622,382,605],
+  ["ID-EEP","IIT","IIT Delhi","Electrical Engg – Power & Automation","EE","old",594,822,594,823],
+  ["ID-ME","IIT","IIT Delhi","Mechanical Engineering","ME","old",1225,1774,1225,1862],
+  ["ID-CH","IIT","IIT Delhi","Chemical Engineering","CH","old",1689,2207,1689,2548],
+  ["ID-CE","IIT","IIT Delhi","Civil Engineering","CE","old",2428,4108,2428,4302],
+  ["ID-MT","IIT","IIT Delhi","Materials Engineering","MT","old",2862,3736,2862,3736],
+  ["ID-BT","IIT","IIT Delhi","Biotechnology & Biochemical Engg","BT","old",3677,4754,3677,4999],
+  ["IM-CSE","IIT","IIT Madras","Computer Science & Engineering","CSE","old",76,159,76,171],
+  ["IM-AI","IIT","IIT Madras","AI & Data Analytics","AI","old",132,415,132,306],
+  ["IM-EE","IIT","IIT Madras","Electrical Engineering","EE","old",640,849,640,849],
+  ["IM-ME","IIT","IIT Madras","Mechanical Engineering","ME","old",1700,2302,1700,2468],
+  ["IM-AE","IIT","IIT Madras","Aerospace Engineering","AE","old",1469,2801,1469,3211],
+  ["IM-CH","IIT","IIT Madras","Chemical Engineering","CH","old",2800,4116,2800,4116],
+  ["IM-CE","IIT","IIT Madras","Civil Engineering","CE","old",3305,5516,3305,6112],
+  ["IM-MT","IIT","IIT Madras","Metallurgical & Materials Engg","MT","old",4014,5499,4014,5499],
+  ["IK-CSE","IIT","IIT Kanpur","Computer Science & Engineering","CSE","old",105,248,105,271],
+  ["IK-EE","IIT","IIT Kanpur","Electrical Engineering","EE","old",743,1257,743,1146],
+  ["IK-ME","IIT","IIT Kanpur","Mechanical Engineering","ME","old",1987,2736,1987,2771],
+  ["IK-AE","IIT","IIT Kanpur","Aerospace Engineering","AE","old",2713,3495,2713,3805],
+  ["IK-CH","IIT","IIT Kanpur","Chemical Engineering","CH","old",2227,3903,2227,4280],
+  ["IK-CE","IIT","IIT Kanpur","Civil Engineering","CE","old",4158,5676,4158,6161],
+  ["IK-BT","IIT","IIT Kanpur","Biological Sciences & Bioengineering","BT","old",4800,7105,4800,7105],
+  ["IKh-CSE","IIT","IIT Kharagpur","Computer Science & Engineering","CSE","old",226,414,226,466],
+  ["IKh-ECE","IIT","IIT Kharagpur","Electronics & Electrical Comm Engg","ECE","old",1100,1400,1100,1485],
+  ["IKh-EE","IIT","IIT Kharagpur","Electrical Engineering","EE","old",1300,1880,1300,1985],
+  ["IKh-AE","IIT","IIT Kharagpur","Aerospace Engineering","AE","old",2716,4385,2716,4872],
+  ["IKh-ME","IIT","IIT Kharagpur","Mechanical Engineering","ME","old",2160,3301,2160,4016],
+  ["IKh-CH","IIT","IIT Kharagpur","Chemical Engineering","CH","old",3905,4590,3905,5222],
+  ["IKh-CE","IIT","IIT Kharagpur","Civil Engineering","CE","old",4900,6465,4900,7774],
+  ["IKh-MT","IIT","IIT Kharagpur","Metallurgical & Materials Engg","MT","old",5472,6784,5472,7708],
+  ["IKh-AI","IIT","IIT Kharagpur","Artificial Intelligence","AI","old",800,953,800,953],
+  ["IKh-BT","IIT","IIT Kharagpur","Biotechnology & Biochemical Engg","BT","old",7500,9224,7500,9224],
+  ["IR-CSE","IIT","IIT Roorkee","Computer Science & Engineering","CSE","old",352,481,352,592],
+  ["IR-ECE","IIT","IIT Roorkee","Electronics & Comm Engg","ECE","old",987,1410,987,1486],
+  ["IR-EE","IIT","IIT Roorkee","Electrical Engineering","EE","old",1495,1976,1495,2091],
+  ["IR-AI","IIT","IIT Roorkee","Data Science & Artificial Intelligence","AI","old",700,845,700,845],
+  ["IR-ME","IIT","IIT Roorkee","Mechanical Engineering","ME","old",2500,3437,2500,3897],
+  ["IR-CH","IIT","IIT Roorkee","Chemical Engineering","CH","old",3500,4816,3500,4816],
+  ["IR-CE","IIT","IIT Roorkee","Civil Engineering","CE","old",4202,6134,4202,6870],
+  ["IR-MT","IIT","IIT Roorkee","Metallurgical & Materials Engg","MT","old",5500,7341,5500,7341],
+  ["IR-BT","IIT","IIT Roorkee","Biosciences & Bioengineering","BT","old",5871,7251,5871,8159],
+  ["IG-CSE","IIT","IIT Guwahati","Computer Science & Engineering","CSE","mid",430,607,430,792],
+  ["IG-ECE","IIT","IIT Guwahati","Electronics & Comm Engg","ECE","mid",1415,1610,1415,1829],
+  ["IG-EE","IIT","IIT Guwahati","Electrical Engineering","EE","mid",1700,2093,1700,2195],
+  ["IG-ME","IIT","IIT Guwahati","Mechanical Engineering","ME","mid",2900,4185,2900,4892],
+  ["IG-CH","IIT","IIT Guwahati","Chemical Engineering","CH","mid",4300,6053,4300,6053],
+  ["IG-CE","IIT","IIT Guwahati","Civil Engineering","CE","mid",5200,7112,5200,9021],
+  ["IG-MC","IIT","IIT Guwahati","Maths & Computing","MC","mid",890,1276,890,1276],
+  ["IG-AI","IIT","IIT Guwahati","Data Science & AI","AI","mid",800,1078,800,1078],
+  ["IH-CSE","IIT","IIT Hyderabad","Computer Science & Engineering","CSE","mid",431,649,431,673],
+  ["IH-AI","IIT","IIT Hyderabad","Artificial Intelligence","AI","mid",680,861,680,861],
+  ["IH-EE","IIT","IIT Hyderabad","Electrical Engineering","EE","mid",1022,1981,1022,1900],
+  ["IH-MC","IIT","IIT Hyderabad","Mathematics & Computing","MC","mid",800,1015,800,1015],
+  ["IH-ME","IIT","IIT Hyderabad","Mechanical Engineering","ME","mid",2900,4252,2900,4443],
+  ["IH-CE","IIT","IIT Hyderabad","Civil Engineering","CE","mid",6571,7463,6571,8698],
+  ["IH-CH","IIT","IIT Hyderabad","Chemical Engineering","CH","mid",4229,5493,4229,5756],
+  ["IBH-CSE","IIT","IIT BHU Varanasi","Computer Science & Engineering","CSE","mid",737,1015,737,1489],
+  ["IBH-EE","IIT","IIT BHU Varanasi","Electrical Engineering","EE","mid",2667,3447,2667,3537],
+  ["IBH-ECE","IIT","IIT BHU Varanasi","Electronics Engineering","ECE","mid",2110,2660,2110,2635],
+  ["IBH-ME","IIT","IIT BHU Varanasi","Mechanical Engineering","ME","mid",4000,6008,4000,7286],
+  ["IBH-CH","IIT","IIT BHU Varanasi","Chemical Engineering","CH","mid",4845,7460,4845,8381],
+  ["IBH-CE","IIT","IIT BHU Varanasi","Civil Engineering","CE","mid",6500,8552,6500,10278],
+  ["IBH-MC","IIT","IIT BHU Varanasi","Maths & Computing","MC","mid",1400,1924,1400,1924],
+  ["II-CSE","IIT","IIT Indore","Computer Science & Engineering","CSE","mid",995,1354,995,1775],
+  ["II-EE","IIT","IIT Indore","Electrical Engineering","EE","mid",2600,3723,2600,3723],
+  ["II-ME","IIT","IIT Indore","Mechanical Engineering","ME","mid",4200,6139,4200,7545],
+  ["II-CH","IIT","IIT Indore","Chemical Engineering","CH","mid",6000,8824,6000,8824],
+  ["II-CE","IIT","IIT Indore","Civil Engineering","CE","mid",6500,9255,6500,10641],
+  ["IGN-CSE","IIT","IIT Gandhinagar","Computer Science & Engineering","CSE","mid",1100,1576,1100,2020],
+  ["IGN-AI","IIT","IIT Gandhinagar","Artificial Intelligence","AI","mid",1600,2236,1600,2236],
+  ["IGN-EE","IIT","IIT Gandhinagar","Electrical Engineering","EE","mid",2800,3931,2800,3931],
+  ["IGN-ME","IIT","IIT Gandhinagar","Mechanical Engineering","ME","mid",4000,5916,4000,6904],
+  ["IGN-CH","IIT","IIT Gandhinagar","Chemical Engineering","CH","mid",6500,9276,6500,9276],
+  ["IGN-CE","IIT","IIT Gandhinagar","Civil Engineering","CE","mid",6500,9339,6500,10796],
+  ["IRP-CSE","IIT","IIT Ropar","Computer Science & Engineering","CSE","new",1600,2234,1600,2512],
+  ["IRP-AI","IIT","IIT Ropar","AI & Data Engineering","AI","new",2500,3500,2500,3500],
+  ["IRP-EE","IIT","IIT Ropar","Electrical Engineering","EE","new",4500,6311,4500,6311],
+  ["IRP-ME","IIT","IIT Ropar","Mechanical Engineering","ME","new",5500,7844,5500,9115],
+  ["IRP-CE","IIT","IIT Ropar","Civil Engineering","CE","new",7500,10771,7500,12488],
+  ["IJ-CSE","IIT","IIT Jodhpur","Computer Science & Engineering","CSE","new",1900,2798,1900,2918],
+  ["IJ-AI","IIT","IIT Jodhpur","AI & Data Science","AI","new",2800,4212,2800,4212],
+  ["IJ-ECE","IIT","IIT Jodhpur","Electronics Engineering","ECE","new",4500,6228,4500,6228],
+  ["IJ-EE","IIT","IIT Jodhpur","Electrical Engineering","EE","new",4600,6824,4600,6824],
+  ["IJ-ME","IIT","IIT Jodhpur","Mechanical Engineering","ME","new",5800,8780,5800,9569],
+  ["IJ-CH","IIT","IIT Jodhpur","Chemical Engineering","CH","new",8000,11626,8000,11626],
+  ["IMn-CSE","IIT","IIT Mandi","Computer Science & Engineering","CSE","new",1803,2869,1803,3123],
+  ["IMn-AI","IIT","IIT Mandi","Data Science & Engineering","AI","new",2955,3837,2955,3928],
+  ["IMn-MC","IIT","IIT Mandi","Mathematics & Computing","MC","new",2614,3904,2614,4285],
+  ["IMn-EE","IIT","IIT Mandi","Electrical Engineering","EE","new",4772,6400,4772,7590],
+  ["IMn-ME","IIT","IIT Mandi","Mechanical Engineering","ME","new",6947,8829,6947,10267],
+  ["IMn-CE","IIT","IIT Mandi","Civil Engineering","CE","new",8925,11499,8925,14274],
+  ["IP-CSE","IIT","IIT Patna","Computer Science & Engineering","CSE","new",2000,2985,2000,3377],
+  ["IP-AI","IIT","IIT Patna","AI & Data Science","AI","new",2800,4312,2800,4312],
+  ["IP-MC","IIT","IIT Patna","Mathematics & Computing","MC","new",3200,4851,3200,4851],
+  ["IP-ECE","IIT","IIT Patna","Electronics & Comm Engg","ECE","new",3500,5196,3500,6167],
+  ["IP-EE","IIT","IIT Patna","Electrical & Electronics Engg","EE","new",4200,7502,4200,7502],
+  ["IP-ME","IIT","IIT Patna","Mechanical Engineering","ME","new",6000,9876,6000,11758],
+  ["IP-CE","IIT","IIT Patna","Civil Engineering","CE","new",8000,13149,8000,15400],
+  ["ISM-CSE","IIT","IIT (ISM) Dhanbad","Computer Science & Engineering","CSE","mid",1817,3594,1817,3585],
+  ["ISM-MC","IIT","IIT (ISM) Dhanbad","Mathematics & Computing","MC","mid",3000,4335,3000,4335],
+  ["ISM-ECE","IIT","IIT (ISM) Dhanbad","Electronics & Comm Engg","ECE","mid",3500,5306,3500,5839],
+  ["ISM-EE","IIT","IIT (ISM) Dhanbad","Electrical Engineering","EE","mid",4500,7603,4500,7603],
+  ["ISM-ME","IIT","IIT (ISM) Dhanbad","Mechanical Engineering","ME","mid",6000,8970,6000,10273],
+  ["ISM-CH","IIT","IIT (ISM) Dhanbad","Chemical Engineering","CH","mid",7567,10211,7567,11980],
+  ["ISM-CE","IIT","IIT (ISM) Dhanbad","Civil Engineering","CE","mid",8000,11657,8000,13778],
+  ["ISM-PE","IIT","IIT (ISM) Dhanbad","Petroleum Engineering","OT","mid",7795,11527,7795,12709],
+  ["IBB-CSE","IIT","IIT Bhubaneswar","Computer Science & Engineering","CSE","new",2372,3404,2372,4162],
+  ["IBB-ECE","IIT","IIT Bhubaneswar","Electronics & Comm Engg","ECE","new",3464,4798,3464,5885],
+  ["IBB-EE","IIT","IIT Bhubaneswar","Electrical Engineering","EE","new",5017,6505,5017,8165],
+  ["IBB-ME","IIT","IIT Bhubaneswar","Mechanical Engineering","ME","new",7135,9362,7135,11678],
+  ["IBB-CE","IIT","IIT Bhubaneswar","Civil Engineering","CE","new",9106,13018,9106,16156],
+  ["IGO-CSE","IIT","IIT Goa","Computer Science & Engineering","CSE","new",3200,4654,3200,6242],
+  ["IGO-EE","IIT","IIT Goa","Electrical Engineering","EE","new",6500,10095,6500,10095],
+  ["IGO-ME","IIT","IIT Goa","Mechanical Engineering","ME","new",7000,10653,7000,13451],
+  ["ITI-CSE","IIT","IIT Tirupati","Computer Science & Engineering","CSE","new",3200,4469,3200,5034],
+  ["ITI-EE","IIT","IIT Tirupati","Electrical Engineering","EE","new",5500,9468,5500,9468],
+  ["ITI-ME","IIT","IIT Tirupati","Mechanical Engineering","ME","new",6500,10480,6500,12143],
+  ["ITI-CE","IIT","IIT Tirupati","Civil Engineering","CE","new",8500,13759,8500,16548],
+  ["IPL-CSE","IIT","IIT Palakkad","Computer Science & Engineering","CSE","new",3600,5556,3600,6454],
+  ["IPL-AI","IIT","IIT Palakkad","Data Science & Engineering","AI","new",5500,8640,5500,8640],
+  ["IPL-EE","IIT","IIT Palakkad","Electrical Engineering","EE","new",6500,10396,6500,10396],
+  ["IPL-ME","IIT","IIT Palakkad","Mechanical Engineering","ME","new",6500,10977,6500,12606],
+  ["IJM-CSE","IIT","IIT Jammu","Computer Science & Engineering","CSE","new",3800,5555,3800,6651],
+  ["IJM-EE","IIT","IIT Jammu","Electrical Engineering","EE","new",6500,11399,6500,11399],
+  ["IJM-ME","IIT","IIT Jammu","Mechanical Engineering","ME","new",7000,11816,7000,14453],
+  ["IJM-CE","IIT","IIT Jammu","Civil Engineering","CE","new",9000,14566,9000,17263],
+  ["IDW-CSE","IIT","IIT Dharwad","Computer Science & Engineering","CSE","new",3600,5577,3600,7208],
+  ["IDW-ECE","IIT","IIT Dharwad","Electronics & Comm Engg","ECE","new",6000,9476,6000,9476],
+  ["IDW-EE","IIT","IIT Dharwad","Electrical Engineering","EE","new",7000,11051,7000,11051],
+  ["IDW-ME","IIT","IIT Dharwad","Mechanical Engineering","ME","new",7000,11402,7000,14852],
+  ["IBL-CSE","IIT","IIT Bhilai","Computer Science & Engineering","CSE","new",3900,5907,3900,7382],
+  ["IBL-AI","IIT","IIT Bhilai","Data Science & AI","AI","new",4500,7934,4500,7934],
+  ["IBL-ECE","IIT","IIT Bhilai","Electronics & Comm Engg","ECE","new",6000,9668,6000,9668],
+  ["IBL-EE","IIT","IIT Bhilai","Electrical Engineering","EE","new",7000,11592,7000,11592],
+  ["IBL-ME","IIT","IIT Bhilai","Mechanical Engineering","ME","new",7000,11505,7000,14788],
+
+  // NITs
+  ["NTR-CSE","NIT","NIT Trichy","Computer Science & Engineering","CSE","nit",1,4124,1,4124],
+  ["NTR-ECE","NIT","NIT Trichy","Electronics & Comm Engg","ECE","nit",2200,5800,2200,5800],
+  ["NTR-EE","NIT","NIT Trichy","Electrical Engineering","EE","nit",3100,8104,3100,8104],
+  ["NTR-ME","NIT","NIT Trichy","Mechanical Engineering","ME","nit",4500,11850,4500,11850],
+  ["NTR-CE","NIT","NIT Trichy","Civil Engineering","CE","nit",6000,14234,6000,14234],
+  ["NTR-CH","NIT","NIT Trichy","Chemical Engineering","CH","nit",7500,16920,7500,16920],
+  ["NTR-MT","NIT","NIT Trichy","Metallurgical & Materials Engg","MT","nit",10000,20150,10000,20150],
+  ["NTR-IN","NIT","NIT Trichy","Instrumentation & Control Engg","OT","nit",5000,12600,5000,12600],
+  ["NW-CSE","NIT","NIT Warangal","Computer Science & Engineering","CSE","nit",1,4507,1,4507],
+  ["NW-ECE","NIT","NIT Warangal","Electronics & Comm Engg","ECE","nit",2500,6289,2500,6289],
+  ["NW-EE","NIT","NIT Warangal","Electrical Engineering","EE","nit",3400,8756,3400,8756],
+  ["NW-ME","NIT","NIT Warangal","Mechanical Engineering","ME","nit",5000,12478,5000,12478],
+  ["NW-CE","NIT","NIT Warangal","Civil Engineering","CE","nit",7000,15890,7000,15890],
+  ["NW-CH","NIT","NIT Warangal","Chemical Engineering","CH","nit",8000,18230,8000,18230],
+  ["NS-CSE","NIT","NIT Surathkal","Computer Science & Engineering","CSE","nit",1,4800,1,4800],
+  ["NS-ECE","NIT","NIT Surathkal","Electronics & Comm Engg","ECE","nit",2700,7100,2700,7100],
+  ["NS-EE","NIT","NIT Surathkal","Electrical Engineering","EE","nit",3800,9800,3800,9800],
+  ["NS-ME","NIT","NIT Surathkal","Mechanical Engineering","ME","nit",5500,13500,5500,13500],
+  ["NS-CE","NIT","NIT Surathkal","Civil Engineering","CE","nit",8000,17200,8000,17200],
+  ["NS-CH","NIT","NIT Surathkal","Chemical Engineering","CH","nit",9000,19800,9000,19800],
+  ["NA-CSE","NIT","NIT Allahabad (MNNIT)","Computer Science & Engineering","CSE","nit",1,5200,1,5200],
+  ["NA-ECE","NIT","NIT Allahabad (MNNIT)","Electronics & Comm Engg","ECE","nit",3000,8200,3000,8200],
+  ["NA-EE","NIT","NIT Allahabad (MNNIT)","Electrical Engineering","EE","nit",4200,10500,4200,10500],
+  ["NA-ME","NIT","NIT Allahabad (MNNIT)","Mechanical Engineering","ME","nit",6000,14800,6000,14800],
+  ["NA-CE","NIT","NIT Allahabad (MNNIT)","Civil Engineering","CE","nit",9000,19600,9000,19600],
+  ["NC-CSE","NIT","NIT Calicut","Computer Science & Engineering","CSE","nit",1,5400,1,5400],
+  ["NC-ECE","NIT","NIT Calicut","Electronics & Comm Engg","ECE","nit",3200,8600,3200,8600],
+  ["NC-EE","NIT","NIT Calicut","Electrical Engineering","EE","nit",4500,11200,4500,11200],
+  ["NC-ME","NIT","NIT Calicut","Mechanical Engineering","ME","nit",6500,15600,6500,15600],
+  ["NC-CE","NIT","NIT Calicut","Civil Engineering","CE","nit",9500,20800,9500,20800],
+  ["ND-CSE","NIT","NIT Delhi","Computer Science & Engineering","CSE","nit",1,7800,1,7800],
+  ["ND-ECE","NIT","NIT Delhi","Electronics & Comm Engg","ECE","nit",4500,12500,4500,12500],
+  ["ND-EE","NIT","NIT Delhi","Electrical Engineering","EE","nit",6500,16800,6500,16800],
+  ["NDu-CSE","NIT","NIT Durgapur","Computer Science & Engineering","CSE","nit",1,7200,1,7200],
+  ["NDu-ECE","NIT","NIT Durgapur","Electronics & Comm Engg","ECE","nit",4200,11200,4200,11200],
+  ["NDu-EE","NIT","NIT Durgapur","Electrical Engineering","EE","nit",5500,14500,5500,14500],
+  ["NDu-ME","NIT","NIT Durgapur","Mechanical Engineering","ME","nit",7500,18400,7500,18400],
+  ["NR-CSE","NIT","NIT Rourkela","Computer Science & Engineering","CSE","nit",1,5800,1,5800],
+  ["NR-ECE","NIT","NIT Rourkela","Electronics & Comm Engg","ECE","nit",3500,9200,3500,9200],
+  ["NR-EE","NIT","NIT Rourkela","Electrical Engineering","EE","nit",5000,12800,5000,12800],
+  ["NR-ME","NIT","NIT Rourkela","Mechanical Engineering","ME","nit",7000,16400,7000,16400],
+  ["NR-CE","NIT","NIT Rourkela","Civil Engineering","CE","nit",9500,22000,9500,22000],
+  ["NJP-CSE","NIT","NIT Jaipur (MNIT)","Computer Science & Engineering","CSE","nit",1,6200,1,6200],
+  ["NJP-ECE","NIT","NIT Jaipur (MNIT)","Electronics & Comm Engg","ECE","nit",3800,9800,3800,9800],
+  ["NJP-EE","NIT","NIT Jaipur (MNIT)","Electrical Engineering","EE","nit",5200,13400,5200,13400],
+  ["NJP-ME","NIT","NIT Jaipur (MNIT)","Mechanical Engineering","ME","nit",7500,18000,7500,18000],
+  ["NJP-CE","NIT","NIT Jaipur (MNIT)","Civil Engineering","CE","nit",11000,24800,11000,24800],
+  ["NBP-CSE","NIT","NIT Bhopal (MANIT)","Computer Science & Engineering","CSE","nit",1,7500,1,7500],
+  ["NBP-ECE","NIT","NIT Bhopal (MANIT)","Electronics & Comm Engg","ECE","nit",4500,12000,4500,12000],
+  ["NBP-EE","NIT","NIT Bhopal (MANIT)","Electrical Engineering","EE","nit",6500,16200,6500,16200],
+  ["NBP-ME","NIT","NIT Bhopal (MANIT)","Mechanical Engineering","ME","nit",8500,20800,8500,20800],
+  ["NK-CSE","NIT","NIT Kurukshetra","Computer Science & Engineering","CSE","nit",1,7600,1,7600],
+  ["NK-ECE","NIT","NIT Kurukshetra","Electronics & Comm Engg","ECE","nit",4600,12400,4600,12400],
+  ["NK-EE","NIT","NIT Kurukshetra","Electrical Engineering","EE","nit",6500,16400,6500,16400],
+  ["NK-ME","NIT","NIT Kurukshetra","Mechanical Engineering","ME","nit",9000,21600,9000,21600],
+  ["NP-CSE","NIT","NIT Patna","Computer Science & Engineering","CSE","nit",1,9200,1,9200],
+  ["NP-ECE","NIT","NIT Patna","Electronics & Comm Engg","ECE","nit",5500,14800,5500,14800],
+  ["NP-EE","NIT","NIT Patna","Electrical Engineering","EE","nit",7500,18400,7500,18400],
+  ["NH-CSE","NIT","NIT Hamirpur","Computer Science & Engineering","CSE","nit",1,11500,1,11500],
+  ["NHA-CSE","NIT","NIT Agartala","Computer Science & Engineering","CSE","nit",1,14200,1,14200],
+  ["NHZ-CSE","NIT","NIT Hazratganj (HBTU)","Computer Science & Engineering","CSE","nit",1,16800,1,16800],
+  ["NSI-CSE","NIT","NIT Silchar","Computer Science & Engineering","CSE","nit",1,12800,1,12800],
+  ["NSI-ECE","NIT","NIT Silchar","Electronics & Comm Engg","ECE","nit",7000,18400,7000,18400],
+  ["NSR-CSE","NIT","NIT Srinagar","Computer Science & Engineering","CSE","nit",1,18200,1,18200],
+  ["NMZ-CSE","NIT","NIT Mizoram","Computer Science & Engineering","CSE","nit",1,22000,1,22000],
+  ["NUK-CSE","NIT","NIT Uttarakhand","Computer Science & Engineering","CSE","nit",1,19800,1,19800],
+  ["NGO-CSE","NIT","NIT Goa","Computer Science & Engineering","CSE","nit",1,13600,1,13600],
+  ["NGO-ECE","NIT","NIT Goa","Electronics & Comm Engg","ECE","nit",8000,22000,8000,22000],
+  ["NAN-CSE","NIT","NIT Andhra Pradesh","Computer Science & Engineering","CSE","nit",1,15200,1,15200],
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let choiceList = []; // array of ids
+let instFilter = 'all';
+let branchFilter = 'all';
+let dragSrcIdx = null;
+
+// ─── RANK UTILS ──────────────────────────────────────────────────────────────
+function getEffectiveRank() {
+  const rank = parseInt(document.getElementById('userRank').value) || 0;
+  const cat = document.getElementById('userCat').value;
+  const gender = document.getElementById('userGender').value;
+  let ef = rank;
+  if (cat === 'OBC') ef = Math.round(rank * 0.73);
+  else if (cat === 'SC') ef = Math.round(rank * 0.45);
+  else if (cat === 'ST') ef = Math.round(rank * 0.22);
+  else if (cat === 'EWS') ef = Math.round(rank * 0.93);
+  if (gender === 'FO') ef = Math.round(ef * 0.72);
+  return ef;
+}
+
+function getStatus(row) {
+  const ef = getEffectiveRank();
+  if (!ef) return 'unknown';
+  const close25 = row[9], close24 = row[7];
+  if (ef <= close25) return ef >= close25 - 400 ? 'border' : 'safe';
+  if (ef <= close24) return 'border';
+  if (ef <= close25 * 1.15) return 'stretch';
+  return 'out';
+}
+
+// ─── INSTITUTE LIST ───────────────────────────────────────────────────────────
+function onRankChange() {
+  renderInstList();
+  renderChoiceList();
+  markSteps();
+}
+
+function setInstFilter(f, btn) {
+  instFilter = f;
+  document.querySelectorAll('.left-panel .fpill').forEach(p => {
+    if (['All','IITs','NITs','✓ Safe','⚡ Borderline'].includes(p.textContent)) p.classList.remove('active');
+  });
+  btn.classList.add('active');
+  renderInstList();
+}
+
+function setBranchFilter(f, btn) {
+  branchFilter = f;
+  document.querySelectorAll('.filter-row:nth-child(2) .fpill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderInstList();
+}
+
+function renderInstList() {
+  const search = (document.getElementById('instSearch').value || '').toLowerCase();
+  const container = document.getElementById('instList');
+
+  let data = ALLDATA.filter(row => {
+    const type = row[1], inst = row[2], branch = row[3], bg = row[4];
+    if (instFilter === 'IIT' && type !== 'IIT') return false;
+    if (instFilter === 'NIT' && type !== 'NIT') return false;
+    const st = getStatus(row);
+    if (instFilter === 'safe' && st !== 'safe') return false;
+    if (instFilter === 'border' && st !== 'border') return false;
+    if (branchFilter !== 'all' && bg !== branchFilter) return false;
+    if (search && !inst.toLowerCase().includes(search) && !branch.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  // Sort: safe first, then by closing rank
+  data.sort((a, b) => {
+    const stOrder = { safe:0, border:1, stretch:2, out:3, unknown:4 };
+    const sa = stOrder[getStatus(a)], sb = stOrder[getStatus(b)];
+    if (sa !== sb) return sa - sb;
+    return a[9] - b[9];
+  });
+
+  if (data.length === 0) {
+    container.innerHTML = '<div style="padding:20px;text-align:center;color:var(--ink3);font-size:12px;">No institutes match your filters</div>';
+    return;
+  }
+
+  container.innerHTML = data.map(row => {
+    const [id, type, inst, branch, bg, tier, o24, c24, o25, c25] = row;
+    const inList = choiceList.includes(id);
+    const st = getStatus(row);
+    const tagClass = type === 'IIT' ? 'tag-iit' : type === 'NIT' ? 'tag-nit' : 'tag-iiit';
+    const stLabel = st === 'safe' ? '✓' : st === 'border' ? '⚡' : st === 'stretch' ? '~' : st === 'out' ? '✕' : '';
+    const stColor = st === 'safe' ? 'var(--green)' : st === 'border' ? 'var(--amber)' : st === 'out' ? '#ccc' : 'var(--accent)';
+    return `<div class="inst-item ${inList ? 'in-list' : ''}" data-id="${id}">
+      <div>
+        <span class="inst-tag ${tagClass}">${type}</span>
+      </div>
+      <div class="inst-info">
+        <div class="inst-name">${inst}</div>
+        <div class="inst-branch">${branch}</div>
+        <div class="inst-rank">Close '25: <b>${c25.toLocaleString()}</b> &nbsp; '24: ${c24.toLocaleString()}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <span style="font-size:14px;font-weight:700;color:${stColor}">${stLabel}</span>
+        <button class="add-btn" onclick="addChoice('${id}')" title="Add to choice list">+</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── CHOICE LIST ──────────────────────────────────────────────────────────────
+function addChoice(id) {
+  if (choiceList.includes(id)) return;
+  choiceList.push(id);
+  renderChoiceList();
+  renderInstList();
+  markSteps();
+  updateSummary();
+}
+
+function removeChoice(idx) {
+  choiceList.splice(idx, 1);
+  renderChoiceList();
+  renderInstList();
+  updateSummary();
+}
+
+function moveUp(idx) {
+  if (idx === 0) return;
+  [choiceList[idx-1], choiceList[idx]] = [choiceList[idx], choiceList[idx-1]];
+  renderChoiceList();
+  updateSummary();
+}
+
+function moveDown(idx) {
+  if (idx === choiceList.length - 1) return;
+  [choiceList[idx], choiceList[idx+1]] = [choiceList[idx+1], choiceList[idx]];
+  renderChoiceList();
+  updateSummary();
+}
+
+function clearAll() {
+  if (choiceList.length === 0) return;
+  if (confirm('Clear all choices?')) {
+    choiceList = [];
+    renderChoiceList();
+    renderInstList();
+    updateSummary();
+  }
+}
+
+function renderChoiceList() {
+  const container = document.getElementById('choiceList');
+  const empty = document.getElementById('emptyState');
+  const subtitle = document.getElementById('choiceSubtitle');
+
+  if (choiceList.length === 0) {
+    empty.style.display = 'flex';
+    container.innerHTML = '';
+    subtitle.textContent = 'Add institutes from the left panel to begin';
+    document.getElementById('summaryBar').style.display = 'none';
+    return;
+  }
+
+  empty.style.display = 'none';
+  subtitle.textContent = `${choiceList.length} choice${choiceList.length>1?'s':''} · Drag rows to reorder`;
+  document.getElementById('summaryBar').style.display = 'flex';
+
+  container.innerHTML = choiceList.map((id, idx) => {
+    const row = ALLDATA.find(r => r[0] === id);
+    if (!row) return '';
+    const [rid, type, inst, branch, bg, tier, o24, c24, o25, c25] = row;
+    const st = getStatus(row);
+    const pillClass = st === 'safe' ? 'safe' : st === 'border' ? 'border' : st === 'stretch' ? 'stretch' : '';
+    const pillLabel = st === 'safe' ? '✓ Safe' : st === 'border' ? '⚡ Borderline' : st === 'stretch' ? '~ Stretch' : '✕ Out of range';
+    const numClass = idx < 5 ? 'top' : idx < 15 ? 'mid' : '';
+    const tagClass = type === 'IIT' ? 'tag-iit' : type === 'NIT' ? 'tag-nit' : 'tag-iiit';
+
+    return `<li class="choice-item" draggable="true"
+      ondragstart="dragStart(${idx})"
+      ondragover="dragOver(event,${idx})"
+      ondrop="dragDrop(${idx})"
+      ondragend="dragEnd()"
+      data-idx="${idx}">
+      <span class="choice-num ${numClass}">${idx+1}</span>
+      <span class="drag-handle" title="Drag to reorder">⠿</span>
+      <div class="choice-info">
+        <div class="choice-iit">
+          <span class="inst-tag ${tagClass}" style="font-size:9px">${type}</span>
+          ${inst}
+        </div>
+        <div class="choice-branch">${branch}</div>
+        <div class="choice-meta">
+          <span class="meta-pill ${pillClass}">${pillLabel}</span>
+          <span class="meta-pill">Close '25: ${c25.toLocaleString()}</span>
+          <span class="meta-pill">Close '24: ${c24.toLocaleString()}</span>
+        </div>
+      </div>
+      <div class="choice-actions">
+        <button class="icon-btn up" onclick="moveUp(${idx})" title="Move up">↑</button>
+        <button class="icon-btn down" onclick="moveDown(${idx})" title="Move down">↓</button>
+        <button class="icon-btn del" onclick="removeChoice(${idx})" title="Remove">×</button>
+      </div>
+    </li>`;
+  }).join('');
+
+  updateSummary();
+}
+
+function updateSummary() {
+  let safe = 0, border = 0, stretch = 0;
+  choiceList.forEach(id => {
+    const row = ALLDATA.find(r => r[0] === id);
+    if (!row) return;
+    const st = getStatus(row);
+    if (st === 'safe') safe++;
+    else if (st === 'border') border++;
+    else if (st === 'stretch') stretch++;
+  });
+  document.getElementById('sumSafe').textContent = safe;
+  document.getElementById('sumBorder').textContent = border;
+  document.getElementById('sumStretch').textContent = stretch;
+  document.getElementById('sumTotal').textContent = choiceList.length;
+}
+
+// ─── DRAG & DROP ─────────────────────────────────────────────────────────────
+function dragStart(idx) {
+  dragSrcIdx = idx;
+  setTimeout(() => {
+    const items = document.querySelectorAll('.choice-item');
+    if (items[idx]) items[idx].classList.add('dragging');
+  }, 0);
+}
+
+function dragOver(e, idx) {
+  e.preventDefault();
+  document.querySelectorAll('.choice-item').forEach(el => el.classList.remove('drag-over'));
+  const items = document.querySelectorAll('.choice-item');
+  if (items[idx]) items[idx].classList.add('drag-over');
+}
+
+function dragDrop(idx) {
+  if (dragSrcIdx === null || dragSrcIdx === idx) return;
+  const moved = choiceList.splice(dragSrcIdx, 1)[0];
+  choiceList.splice(idx, 0, moved);
+  dragSrcIdx = null;
+  renderChoiceList();
+}
+
+function dragEnd() {
+  dragSrcIdx = null;
+  document.querySelectorAll('.choice-item').forEach(el => {
+    el.classList.remove('dragging');
+    el.classList.remove('drag-over');
+  });
+}
+
+// ─── AUTO FILL ───────────────────────────────────────────────────────────────
+function autoFill() {
+  const ef = getEffectiveRank();
+  if (!ef) { alert('Please enter your rank first.'); return; }
+
+  // Get all accessible options sorted by prestige/closing rank
+  const PRESTIGE = ["IIT Bombay","IIT Delhi","IIT Madras","IIT Kanpur","IIT Kharagpur","IIT Roorkee","IIT Guwahati","IIT Hyderabad","IIT BHU Varanasi","IIT Indore","IIT Gandhinagar","IIT (ISM) Dhanbad","IIT Jodhpur","IIT Ropar","IIT Mandi","IIT Patna","IIT Bhubaneswar","IIT Goa","IIT Tirupati","IIT Palakkad","IIT Jammu","IIT Dharwad","IIT Bhilai","NIT Trichy","NIT Warangal","NIT Surathkal","NIT Rourkela","NIT Calicut","NIT Allahabad (MNNIT)","NIT Jaipur (MNIT)","NIT Bhopal (MANIT)","NIT Durgapur","NIT Kurukshetra","NIT Delhi","NIT Patna","NIT Silchar","NIT Goa","NIT Hamirpur","NIT Andhra Pradesh","NIT Agartala","NIT Uttarakhand","NIT Srinagar","NIT Mizoram"];
+
+  let candidates = ALLDATA.filter(row => {
+    const st = getStatus(row);
+    return st === 'safe' || st === 'border';
+  });
+
+  candidates.sort((a, b) => {
+    const piA = PRESTIGE.indexOf(a[2]), piB = PRESTIGE.indexOf(b[2]);
+    const sA = getStatus(a) === 'safe' ? 0 : 1;
+    const sB = getStatus(b) === 'safe' ? 0 : 1;
+    if (sA !== sB) return sA - sB;
+    if (piA !== piB) return (piA === -1 ? 99 : piA) - (piB === -1 ? 99 : piB);
+    return a[9] - b[9];
+  });
+
+  if (candidates.length === 0) {
+    alert('No accessible options found at your rank. Try adding stretch goals manually.');
+    return;
+  }
+
+  choiceList = candidates.slice(0, 50).map(r => r[0]);
+  renderChoiceList();
+  renderInstList();
+  markSteps();
+}
+
+// ─── SIMULATE ALLOTMENT ──────────────────────────────────────────────────────
+function runAllotment() {
+  if (choiceList.length === 0) { alert('Add at least one choice first.'); return; }
+  const ef = getEffectiveRank();
+  const rank = parseInt(document.getElementById('userRank').value) || 0;
+  const cat = document.getElementById('userCat').value;
+
+  document.getElementById('resultRankLine').textContent =
+    `Rank: ${rank.toLocaleString()} · Category: ${cat} · Effective rank used: ${ef.toLocaleString()}`;
+
+  // Find first choice where rank <= closing rank
+  let allotted = null;
+  let choiceNum = 0;
+  for (let i = 0; i < choiceList.length; i++) {
+    const row = ALLDATA.find(r => r[0] === choiceList[i]);
+    if (!row) continue;
+    if (ef <= row[9]) { // 2025 closing
+      allotted = row;
+      choiceNum = i + 1;
+      break;
+    }
+  }
+
+  const body = document.getElementById('resultBody');
+  if (allotted) {
+    const [id, type, inst, branch, bg, tier, o24, c24, o25, c25] = allotted;
+    body.innerHTML = `
+      <div class="allot-card">
+        <div class="allot-label">🎉 Seat Allotted — Choice #${choiceNum}</div>
+        <div class="allot-iit">${inst}</div>
+        <div class="allot-branch">${branch}</div>
+        <div class="allot-rank">2025 Closing Rank: ${c25.toLocaleString()} &nbsp;|&nbsp; Your Rank: ${rank.toLocaleString()}</div>
+        <div class="allot-choice">This was your choice #${choiceNum} out of ${choiceList.length}</div>
+      </div>
+      <p style="font-size:12px;color:var(--ink3);line-height:1.6">
+        <strong>What this means:</strong> In real JoSAA, you would likely be allotted this seat at Round 1 based on your rank and this choice list order. 
+        ${choiceNum > 5 ? '<br><br><strong>Tip:</strong> Your allotment was at choice #'+choiceNum+'. Consider moving it higher in your list — or check if earlier choices are accessible at your rank.' : ''}
+        <br><br><strong>Remember:</strong> This is a simulation using 2025 closing ranks. Actual allotment depends on the live seat matrix and other candidates\' choices.
+      </p>`;
+  } else {
+    body.innerHTML = `
+      <div class="no-allot">
+        <h3>No Seat Allotted</h3>
+        <p>Your rank (${rank.toLocaleString()}) is higher than all closing ranks in your current choice list. Add more institutes or branches — especially newer IITs or lower-tier NITs — to get an allotment.</p>
+      </div>
+      <p style="font-size:12px;color:var(--ink3);margin-top:16px">Use the <strong>Auto Fill</strong> button to automatically populate choices based on your rank, or use the filter <strong>✓ Safe</strong> in the left panel to find accessible options.</p>`;
+  }
+
+  document.getElementById('resultOverlay').classList.add('show');
+  markSteps();
+}
+
+function closeModal() {
+  document.getElementById('resultOverlay').classList.remove('show');
+}
+
+// ─── EXPORT PDF ──────────────────────────────────────────────────────────────
+function exportPDF() {
+  closeModal();
+  const rank = document.getElementById('userRank').value || '—';
+  const cat = document.getElementById('userCat').value;
+  const gender = document.getElementById('userGender').value;
+
+  const ph = document.getElementById('printHeader');
+  document.getElementById('printMeta').textContent =
+    `Rank: ${rank} · Category: ${cat} · Gender: ${gender === 'FO' ? 'Female-Only' : 'Gender-Neutral'} · Generated: ${new Date().toLocaleDateString('en-IN', {day:'2-digit',month:'long',year:'numeric'})}`;
+  ph.style.display = 'block';
+
+  window.print();
+
+  setTimeout(() => { ph.style.display = 'none'; }, 1000);
+  markSteps();
+}
+
+// ─── STEP MARKER ─────────────────────────────────────────────────────────────
+function markSteps() {
+  const rank = document.getElementById('userRank').value;
+  document.getElementById('step1').className = 'step ' + (rank ? 'done' : 'active');
+  document.getElementById('step2').className = 'step ' + (choiceList.length > 0 ? 'done' : rank ? 'active' : '');
+  document.getElementById('step3').className = 'step ' + (choiceList.length > 3 ? 'done' : choiceList.length > 0 ? 'active' : '');
+  document.getElementById('step4').className = 'step ' + (choiceList.length > 0 ? 'active' : '');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderInstList();
+renderChoiceList();
+</script>
+</body>
+</html>
